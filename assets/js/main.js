@@ -179,7 +179,34 @@
       if (swiperElement.classList.contains("swiper-tab")) {
         initSwiperWithCustomPagination(swiperElement, config);
       } else {
-        new Swiper(swiperElement, config);
+        const swiperInstance = new Swiper(swiperElement, config);
+
+        const sliderName = swiperElement.getAttribute("data-project-slider");
+        if (sliderName) {
+          const mediaCol = swiperElement.closest(".project-media-col");
+          if (mediaCol) {
+            const thumbButtons = mediaCol.querySelectorAll(".project-thumb-btn");
+            const updateThumbs = (activeIndex) => {
+              thumbButtons.forEach((btn, idx) => {
+                btn.classList.toggle("active", idx === activeIndex);
+              });
+            };
+
+            thumbButtons.forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const targetIndex = parseInt(btn.getAttribute("data-slide-target"), 10);
+                if (!Number.isNaN(targetIndex)) {
+                  swiperInstance.slideTo(targetIndex);
+                  updateThumbs(targetIndex);
+                }
+              });
+            });
+
+            swiperInstance.on("slideChange", () => {
+              updateThumbs(swiperInstance.realIndex);
+            });
+          }
+        }
       }
     });
   }
